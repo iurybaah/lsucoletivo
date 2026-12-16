@@ -95,18 +95,18 @@ section {
 .hero::before {
     content: "";
     position: absolute;
-    top: 35px;
-    left: -30px;
-    width: 120%;
-    height: 250px;
+    top: 50%;
+    left: 50%;
+    width: 650px;
+    height: 350px;
 
     background-image: url("TODOSLOGO.png");
     background-size: contain;
     background-position: center;
-    background-repeat: repeat-x;
+    background-repeat: no-repeat;
 
     opacity: 0.12;
-    transform: rotate(-8deg);
+    transform: translate(-50%, -50%) rotate(-8deg);
     pointer-events: none;
     z-index: 0;
 }
