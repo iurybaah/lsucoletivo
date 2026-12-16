@@ -107,12 +107,6 @@ section {
 
 .logo-area {
     position: relative;
-    z-index: 2;
-    margin-bottom: 30px;
-}
-
-.logo-area {
-    position: relative;
     width: 100%;
     min-height: 320px;
     display: flex;
@@ -120,10 +114,28 @@ section {
     align-items: center;
     overflow: hidden;
 
-    background-image: url("TODOSLOGO.png");
+    background:
+        linear-gradient(
+            rgba(167, 25, 50, 0.78),
+            rgba(167, 25, 50, 0.78)
+        ),
+        url("TODOSLOGO.png");
+
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
+
+    background-blend-mode: multiply;
+}
+
+.logo-area img {
+    position: relative;
+    z-index: 2;
+    max-width: min(75vw, 390px);
+    max-height: 250px;
+    object-fit: contain;
+    filter: drop-shadow(0 8px 12px rgba(0,0,0,.5));
+}
 }
 
 .logo-area img {
