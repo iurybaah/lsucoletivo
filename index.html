@@ -111,19 +111,28 @@ section {
     margin-bottom: 30px;
 }
 
+.logo-area {
+    position: relative;
+    width: 100%;
+    min-height: 320px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+
+    background-image: url("TODOSLOGO.png");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
 .logo-area img {
+    position: relative;
+    z-index: 2;
     max-width: min(75vw, 390px);
     max-height: 250px;
     object-fit: contain;
-    filter: drop-shadow(9px 9px 0 var(--red));
-}
-
-.logo-placeholder {
-    font-family: 'Archivo Black';
-    font-size: clamp(90px, 20vw, 180px);
-    color: var(--green);
-    line-height: 1;
-    text-shadow: 9px 9px var(--red);
+    filter: drop-shadow(0 8px 12px rgba(0,0,0,.5));
 }
 
 .hero h1 {
@@ -479,10 +488,13 @@ footer strong {
 <section class="hero" id="inicio">
 
     <div class="logo-area">
-        <img src="LSULOGO.png" alt="Logo oficial LSU"
-             onerror="this.style.display='none';document.getElementById('logo-fallback').style.display='block';">
-        <div class="logo-placeholder" id="logo-fallback" style="display:none;">LSU</div>
+    <img src="LSULOGO.png" alt="Logo oficial LSU"
+         onerror="this.style.display='none';document.getElementById('logo-fallback').style.display='block';">
+
+    <div class="logo-placeholder" id="logo-fallback" style="display:none;">
+        LSU®
     </div>
+</div>
 
     <h1>LERDÕES <span>SUBVERSIVOS</span> UNDERGROUND</h1>
     <p>INDEPENDENTES • CRIATIVOS • NERDS</p>
