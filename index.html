@@ -93,18 +93,24 @@ section {
 }
 
 .hero::before {
-    content: "UNDERGROUND • UNDERGROUND • UNDERGROUND •";
+    content: "";
     position: absolute;
     top: 35px;
     left: -30px;
     width: 120%;
-    color: #ffffff0b;
-    font-family: 'Archivo Black';
-    font-size: clamp(30px, 7vw, 90px);
-    white-space: nowrap;
-    transform: rotate(-8deg);
-}
+    height: 250px;
 
+    background-image: url("TODOSLOGO.png");
+    background-size: contain;
+    background-position: center;
+    background-repeat: repeat-x;
+
+    opacity: 0.12;
+    transform: rotate(-8deg);
+    pointer-events: none;
+    z-index: 0;
+}
+    
 .logo-area {
     position: relative;
     width: 100%;
@@ -113,14 +119,6 @@ section {
     justify-content: center;
     align-items: center;
     overflow: hidden;
-
-    background:
-        linear-gradient(
-            rgba(167, 25, 50, 0.78),
-            rgba(167, 25, 50, 0.78)
-        ),
-        url("TODOSLOGO.png");
-
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
