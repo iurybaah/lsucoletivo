@@ -2,14 +2,495 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LSU Coletivo</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#171020">
+  <title>LSU Coletivo — Underground Culture</title>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Mono:wght@400;700&display=swap');
+
+    :root {
+      --purple: #963cff;
+      --red: #ff454d;
+      --green: #c8ff58;
+      --black: #171020;
+      --white: #f5f0fa;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--black);
+      color: var(--white);
+      font-family: 'Space Mono', monospace;
+      overflow-x: hidden;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    /* MENU */
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 22px 6%;
+      border-bottom: 1px solid #ffffff25;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: #171020ee;
+      backdrop-filter: blur(12px);
+    }
+
+    .logo {
+      font-family: 'Archivo Black', sans-serif;
+      font-size: 32px;
+      color: var(--green);
+      letter-spacing: -3px;
+    }
+
+    nav {
+      display: flex;
+      gap: 22px;
+      flex-wrap: wrap;
+    }
+
+    nav a {
+      font-size: 11px;
+      text-transform: uppercase;
+      transition: color .2s;
+    }
+
+    nav a:hover { color: var(--green); }
+
+    /* HERO */
+
+    .hero {
+      min-height: 620px;
+      padding: 100px 8%;
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 80% 40%, #963cff66, transparent 35%),
+        radial-gradient(circle at 15% 85%, #ff454d44, transparent 30%);
+    }
+
+    .hero::after {
+      content: "LSU";
+      position: absolute;
+      right: -30px;
+      bottom: -100px;
+      font-family: 'Archivo Black', sans-serif;
+      font-size: clamp(250px, 40vw, 600px);
+      color: #ffffff08;
+      transform: rotate(-12deg);
+      pointer-events: none;
+    }
+
+    .tag {
+      color: var(--green);
+      font-size: 12px;
+      letter-spacing: 3px;
+      margin-bottom: 30px;
+    }
+
+    .hero h1 {
+      font-family: 'Archivo Black', sans-serif;
+      font-size: clamp(55px, 10vw, 125px);
+      line-height: .88;
+      letter-spacing: -7px;
+      max-width: 950px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero h1 span { color: var(--red); }
+    .hero h1 .green { color: var(--green); }
+
+    .hero p {
+      margin-top: 35px;
+      max-width: 480px;
+      font-size: 13px;
+      line-height: 1.9;
+    }
+
+    .hero-button {
+      display: inline-block;
+      background: var(--green);
+      color: var(--black);
+      padding: 15px 24px;
+      font-weight: bold;
+      font-size: 12px;
+      margin-top: 30px;
+      transition: .2s;
+    }
+
+    .hero-button:hover {
+      background: var(--red);
+      color: white;
+      transform: rotate(-2deg);
+    }
+
+    /* SEÇÕES */
+
+    section {
+      padding: 90px 8%;
+      border-top: 1px solid #ffffff20;
+    }
+
+    .section-label {
+      color: var(--green);
+      font-size: 11px;
+      letter-spacing: 3px;
+      margin-bottom: 15px;
+    }
+
+    .section-title {
+      font-family: 'Archivo Black', sans-serif;
+      font-size: clamp(38px, 7vw, 75px);
+      line-height: .95;
+      letter-spacing: -3px;
+      margin-bottom: 40px;
+      text-transform: uppercase;
+    }
+
+    /* WEB TV */
+
+    .tv {
+      background: var(--purple);
+      color: white;
+    }
+
+    .tv .section-label { color: var(--green); }
+
+    .tv-screen {
+      min-height: 300px;
+      background: #171020;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 30px;
+      border: 3px solid var(--green);
+      position: relative;
+    }
+
+    .tv-screen h3 {
+      font-family: 'Archivo Black', sans-serif;
+      font-size: clamp(40px, 8vw, 85px);
+      color: var(--red);
+    }
+
+    .tv-screen p {
+      font-size: 12px;
+      margin-top: 12px;
+    }
+
+    .tv-screen a {
+      margin-top: 25px;
+      background: var(--green);
+      color: var(--black);
+      padding: 13px 25px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    /* SOBRE */
+
+    .about {
+      background: var(--green);
+      color: var(--black);
+    }
+
+    .about .section-label { color: #7130b5; }
+
+    .about-text {
+      font-size: 15px;
+      line-height: 2;
+      max-width: 750px;
+    }
+
+    /* INTEGRANTES E LANÇAMENTOS */
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .card {
+      background: #ffffff0b;
+      border: 1px solid #ffffff30;
+      padding: 25px;
+      min-height: 170px;
+      transition: .2s;
+    }
+
+    .card:hover {
+      background: var(--purple);
+      transform: translateY(-6px) rotate(-1deg);
+    }
+
+    .card h3 {
+      font-family: 'Archivo Black', sans-serif;
+      font-size: 25px;
+      margin-bottom: 12px;
+    }
+
+    .card p {
+      font-size: 11px;
+      line-height: 1.8;
+    }
+
+    .number {
+      color: var(--red);
+      font-size: 12px;
+      margin-bottom: 20px;
+    }
+
+    /* GALERIA */
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .gallery-item {
+      min-height: 200px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Archivo Black', sans-serif;
+      font-size: 28px;
+      text-align: center;
+      padding: 15px;
+      background: var(--purple);
+      overflow: hidden;
+    }
+
+    .gallery-item:nth-child(2n) {
+      background: var(--red);
+      color: white;
+    }
+
+    .gallery-item:nth-child(3n) {
+      background: var(--green);
+      color: var(--black);
+    }
+
+    /* REDES */
+
+    .socials {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    .socials a {
+      border: 1px solid white;
+      padding: 18px 25px;
+      font-size: 13px;
+      transition: .2s;
+    }
+
+    .socials a:hover {
+      background: var(--red);
+      border-color: var(--red);
+    }
+
+    /* RODAPÉ */
+
+    footer {
+      padding: 35px 8%;
+      background: var(--purple);
+      color: white;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 15px;
+      font-size: 11px;
+    }
+
+    /* CELULAR */
+
+    @media (max-width: 700px) {
+      header {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 15px;
+      }
+
+      nav { gap: 12px; }
+      nav a { font-size: 9px; }
+
+      .hero { padding: 90px 7%; }
+      .hero h1 { letter-spacing: -4px; }
+
+      section { padding: 65px 7%; }
+
+      .cards, .gallery {
+        grid-template-columns: 1fr;
+      }
+
+      .gallery-item { min-height: 160px; }
+    }
+  </style>
 </head>
+
 <body>
 
-    <h1>LSU COLETIVO</h1>
-    <p>Site oficial em construção.</p>
+  <header>
+    <a href="#" class="logo">LSU®</a>
+
+    <nav>
+      <a href="#webtv">Web TV</a>
+      <a href="#sobre">Sobre</a>
+      <a href="#integrantes">Integrantes</a>
+      <a href="#lancamentos">Lançamentos</a>
+      <a href="#galeria">Galeria</a>
+      <a href="#redes">Redes</a>
+    </nav>
+  </header>
+
+  <main>
+
+    <div class="hero">
+      <div class="tag">LERDÕES SUBVERSIVOS UNDERGROUND</div>
+
+      <h1>
+        WE ARE<br>
+        <span>LSU</span><br>
+        <span class="green">UNDERGROUND.</span>
+      </h1>
+
+      <p>
+        Um coletivo independente de música, arte e cultura.
+        Criando nosso próprio espaço, fortalecendo a cena
+        underground e construindo algo diferente.
+      </p>
+
+      <a href="#sobre" class="hero-button">
+        CONHEÇA O LSU →
+      </a>
+    </div>
+
+    <section class="tv" id="webtv">
+      <div class="section-label">001 / AUDIOVISUAL</div>
+      <h2 class="section-title">LSU WEB TV</h2>
+
+      <div class="tv-screen">
+        <h3>ON AIR!</h3>
+        <p>TRANSMITINDO CULTURA UNDERGROUND.</p>
+        <a href="#redes">ASSISTA AOS CONTEÚDOS →</a>
+      </div>
+    </section>
+
+    <section class="about" id="sobre">
+      <div class="section-label">002 / QUEM SOMOS</div>
+      <h2 class="section-title">SOBRE<br>O LSU.</h2>
+
+      <p class="about-text">
+        O LSU Coletivo (Lerdões Subversivos Underground)
+        é um movimento independente dedicado à música,
+        à criatividade e à cultura underground.
+        Nosso objetivo é construir oportunidades,
+        conectar artistas e fortalecer nossa própria cena.
+      </p>
+    </section>
+
+    <section id="integrantes">
+      <div class="section-label">003 / NOSSA EQUIPE</div>
+      <h2 class="section-title">INTEGRANTES.</h2>
+
+      <div class="cards">
+        <article class="card">
+          <div class="number">ARTISTA / 001</div>
+          <h3>NOME DO ARTISTA</h3>
+          <p>Descrição e apresentação do integrante.</p>
+        </article>
+
+        <article class="card">
+          <div class="number">ARTISTA / 002</div>
+          <h3>NOME DO ARTISTA</h3>
+          <p>Descrição e apresentação do integrante.</p>
+        </article>
+
+        <article class="card">
+          <div class="number">ARTISTA / 003</div>
+          <h3>NOME DO ARTISTA</h3>
+          <p>Descrição e apresentação do integrante.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="lancamentos">
+      <div class="section-label">004 / MÚSICA</div>
+      <h2 class="section-title">LANÇAMENTOS.</h2>
+
+      <div class="cards">
+        <article class="card">
+          <div class="number">RELEASE / 001</div>
+          <h3>NOVO PROJETO</h3>
+          <p>Artista • Álbum / Single • Ano</p>
+        </article>
+
+        <article class="card">
+          <div class="number">RELEASE / 002</div>
+          <h3>NOVO PROJETO</h3>
+          <p>Artista • Álbum / Single • Ano</p>
+        </article>
+
+        <article class="card">
+          <div class="number">RELEASE / 003</div>
+          <h3>NOVO PROJETO</h3>
+          <p>Artista • Álbum / Single • Ano</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="galeria">
+      <div class="section-label">005 / REGISTROS</div>
+      <h2 class="section-title">GALERIA.</h2>
+
+      <div class="gallery">
+        <div class="gallery-item">LSU<br>EVENTS</div>
+        <div class="gallery-item">BACKSTAGE</div>
+        <div class="gallery-item">UNDERGROUND</div>
+        <div class="gallery-item">MUSIC</div>
+        <div class="gallery-item">CULTURE</div>
+        <div class="gallery-item">COMMUNITY</div>
+      </div>
+    </section>
+
+    <section id="redes">
+      <div class="section-label">006 / CONECTE-SE</div>
+      <h2 class="section-title">ENCONTRE<br>O LSU.</h2>
+
+      <div class="socials">
+        <!-- Substitua os links pelos perfis oficiais -->
+        <a href="#">INSTAGRAM ↗</a>
+        <a href="#">YOUTUBE ↗</a>
+        <a href="#">SPOTIFY ↗</a>
+        <a href="#">OUTRAS REDES ↗</a>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <strong>LSU® — LERDÕES SUBVERSIVOS UNDERGROUND</strong>
+    <span>INDEPENDENT CULTURE. EST. LSU.</span>
+  </footer>
 
 </body>
 </html>
