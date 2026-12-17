@@ -200,7 +200,7 @@ section {
 
 .tv-screen {
     width: 100%;
-    aspect-ratio: 16 / 9;
+    aspect-ratio: 16 / 11;
     background:
       repeating-linear-gradient(
         0deg,
@@ -512,10 +512,15 @@ footer strong {
     <div class="tv-frame">
         <div class="tv-screen">
             <!-- Substitua o conteúdo abaixo pelo iframe do seu vídeo -->
-            <div class="tv-placeholder">
-                <h3>LSU TV - AO VIVO</h3>
-                <p>ESPAÇO RESERVADO PARA O PLAYER</p>
-            </div>
+           <div class="tv-frame">
+        <div class="tv-screen">
+          <iframe
+            src="./tv/"
+            allow="autoplay; fullscreen"
+            allowfullscreen>
+          </iframe>
+        </div>
+      </div>
         </div>
     </div>
 
