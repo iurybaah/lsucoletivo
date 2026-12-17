@@ -17,160 +17,95 @@
     <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
-    <div class="ambient-backdrop" aria-hidden="true"></div>
+    <main id="tv-viewport" class="tv-viewport" aria-label="Player LSU TV">
+      <!-- Área invisível no canto superior esquerdo (5 cliques rápidos abrem o Admin) -->
+      <div id="admin-secret-hotspot" class="admin-secret-hotspot" aria-hidden="true"></div>
 
-    <div class="studio-shell">
-      <!-- Cabeçalho minimalista (clicar 5x no título abre o Admin secreto) -->
-      <header class="topbar">
-        <h1 id="channel-header-title" class="channel-title">LSU TV</h1>
+      <!-- Player em tela cheia sem controles nativos -->
+      <video
+        id="tv-player"
+        class="tv-video"
+        playsinline
+        autoplay
+        disablepictureinpicture
+        controlslist="nodownload noplaybackrate nofullscreen"
+      ></video>
 
-        <span id="header-signal-status" class="signal-text signal-offline">
-          <span class="signal-dot" aria-hidden="true"></span>
-          <span id="header-signal-label">SINTONIZANDO</span>
-        </span>
-      </header>
+      <!-- Linhas sutis CRT -->
+      <div class="crt-scanlines" aria-hidden="true"></div>
 
-      <!-- Palco focado apenas no Player -->
-      <main class="player-stage">
-        <div class="tv-chassis">
-          <div id="tv-viewport" class="tv-viewport">
-            <!-- Player sem controles nativos (não pausa, não pula, não adianta) -->
-            <video
-              id="tv-player"
-              class="tv-video"
-              playsinline
-              autoplay
-              disablepictureinpicture
-              controlslist="nodownload noplaybackrate nofullscreen"
-            ></video>
+      <!-- Tela retrô SEM SINAL / FORA DO AR (chuvisco animado) -->
+      <div id="no-signal-screen" class="overlay-screen hidden" aria-live="polite">
+        <canvas id="static-canvas" class="static-canvas"></canvas>
+        <div class="no-signal-card">
+          <h2 class="no-signal-title">SEM SINAL</h2>
+          <p class="no-signal-subtitle">FORA DO AR</p>
+          <p id="reconnect-countdown" class="no-signal-retry">
+            Reconectando em 3s...
+          </p>
+        </div>
+      </div>
 
-            <!-- Linhas sutis underground CRT -->
-            <div class="crt-scanlines" aria-hidden="true"></div>
+      <!-- Tela discreta quando ainda não há vídeos na rotação -->
+      <div id="standby-screen" class="overlay-screen standby-dark hidden" aria-live="polite">
+        <p class="standby-desc">Aguardando programação</p>
+      </div>
 
-            <!-- Tela retrô SEM SINAL / FORA DO AR (chuvisco animado) -->
-            <div id="no-signal-screen" class="overlay-screen hidden" aria-live="polite">
-              <canvas id="static-canvas" class="static-canvas"></canvas>
-              <div class="no-signal-card">
-                <div class="no-signal-kicker">LSU</div>
-                <h2 class="no-signal-title">SEM SINAL</h2>
-                <p class="no-signal-subtitle">FORA DO AR</p>
-                <p id="reconnect-countdown" class="no-signal-retry">
-                  Reconectando em 3s...
-                </p>
-              </div>
-            </div>
+      <!-- Aviso discreto caso o navegador bloqueie áudio automático -->
+      <button
+        id="unmute-overlay"
+        type="button"
+        class="unmute-overlay hidden"
+        aria-label="Ativar áudio da transmissão"
+      >
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <line x1="23" y1="9" x2="17" y2="15"></line>
+          <line x1="17" y1="9" x2="23" y2="15"></line>
+        </svg>
+        <span>Ativar áudio</span>
+      </button>
 
-            <!-- Tela discreta quando ainda não há vídeos na rotação -->
-            <div id="standby-screen" class="overlay-screen standby-dark hidden" aria-live="polite">
-              <div class="standby-card">
-                <p class="standby-title">LSU TV</p>
-                <p class="standby-desc">Aguardando programação</p>
-              </div>
-            </div>
+      <!-- Controles flutuantes: apenas Mutar, Volume e Tela Cheia -->
+      <div class="player-controls">
+        <div class="volume-control">
+          <button id="mute-btn" type="button" class="ctrl-btn" aria-label="Mutar ou ativar som">
+            <svg id="vol-icon-on" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+            <svg id="vol-icon-muted" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <line x1="23" y1="9" x2="17" y2="15"></line>
+              <line x1="17" y1="9" x2="23" y2="15"></line>
+            </svg>
+            <span id="mute-btn-label">Mutar</span>
+          </button>
 
-            <!-- Tela de TV Desligada -->
-            <div id="power-off-screen" class="overlay-screen power-off hidden">
-              <div class="power-off-content">
-                <div class="standby-led" aria-hidden="true"></div>
-                <p class="power-off-title">TV DESLIGADA</p>
-                <p class="power-off-hint">Pressione Ligar TV para sintonizar</p>
-              </div>
-            </div>
-
-            <!-- Aviso discreto caso o navegador bloqueie áudio automático -->
-            <button
-              id="unmute-overlay"
-              type="button"
-              class="unmute-overlay hidden"
-              aria-label="Ativar áudio da transmissão"
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-                <line x1="23" y1="9" x2="17" y2="15"></line>
-                <line x1="17" y1="9" x2="23" y2="15"></line>
-              </svg>
-              <span>Ativar áudio</span>
-            </button>
-
-            <!-- OSD discreto no canto superior esquerdo -->
-            <div id="channel-osd" class="channel-osd hidden" aria-hidden="true">
-              <div class="osd-channel">LSU · AO VIVO</div>
-              <div id="osd-program-title" class="osd-title">Sintonizando...</div>
-            </div>
-
-            <!-- Marca d'água LSU fixa no canto inferior direito (funciona em Tela Cheia) -->
-            <div id="lsu-watermark" class="lsu-watermark" aria-hidden="true">
-              <svg viewBox="0 0 116 44" width="104" height="40" xmlns="http://www.w3.org/2000/svg">
-                <g fill="none" fill-rule="evenodd">
-                  <rect x="1.5" y="1.5" width="113" height="41" rx="6" stroke="currentColor" stroke-width="2.2" stroke-opacity="0.85" />
-                  <path d="M12 11h4.5v17.5h10V33H12V11zm20.5 15.8l4.2-1.8c.9 2.4 2.8 3.8 5.6 3.8 2.8 0 4.5-1.2 4.5-2.9 0-1.9-1.6-2.7-5.4-3.7-5-.1.3-8.6-3-8.6-6.9 0-3.9 3.2-6.5 8.2-6.5 4.4 0 7.4 1.9 8.7 5.1l-4 1.8c-.8-1.9-2.4-2.9-4.7-2.9-2.3 0-3.8 1-3.8 2.4 0 1.6 1.4 2.3 5 3.3 5.4 1.5 9 3.2 9 7.3 0 4.2-3.6 7-9 7-4.8 0-8.4-2.3-9.6-6.2zm23-15.8H60v13.2c0 3.2 1.8 4.9 4.7 4.9 2.9 0 4.7-1.7 4.7-4.9V11H74v13.1c0 5.7-3.6 9.3-9.3 9.3-5.6 0-9.2-3.6-9.2-9.3V11z" fill="currentColor" />
-                  <line x1="82" y1="9" x2="82" y2="35" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.55" />
-                  <text x="90" y="21" fill="currentColor" font-family="Barlow Condensed, sans-serif" font-size="11" font-weight="700" letter-spacing="1.2">TV</text>
-                  <text x="89" y="32" fill="currentColor" font-family="IBM Plex Mono, monospace" font-size="8" font-weight="600" letter-spacing="0.8">LIVE</text>
-                </g>
-              </svg>
-            </div>
-          </div>
+          <input
+            id="volume-slider"
+            type="range"
+            min="0"
+            max="1"
+            step="0.02"
+            value="0.85"
+            aria-label="Volume"
+            class="volume-slider"
+          />
         </div>
 
-        <!-- Faixa compacta: Passando Agora + Controles Permitidos -->
-        <div class="player-footer">
-          <div class="now-playing-bar">
-            <span class="now-kicker">PASSANDO AGORA</span>
-            <span id="now-title" class="now-title">Sintonizando sinal...</span>
-            <span id="now-timecode" class="timecode-text">00:00 / 00:00</span>
-          </div>
-
-          <div class="control-deck">
-            <div class="control-group">
-              <button id="power-btn" type="button" class="ctrl-btn ctrl-power is-on">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
-                  <path d="M18.36 6.64a9 9 0 1 1-12.73 0"></path>
-                  <line x1="12" y1="2" x2="12" y2="12"></line>
-                </svg>
-                <span id="power-btn-label">Desligar TV</span>
-              </button>
-
-              <div class="volume-control">
-                <button id="mute-btn" type="button" class="ctrl-btn" aria-label="Mutar ou ativar som">
-                  <svg id="vol-icon-on" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
-                  </svg>
-                  <svg id="vol-icon-muted" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-                    <line x1="23" y1="9" x2="17" y2="15"></line>
-                    <line x1="17" y1="9" x2="23" y2="15"></line>
-                  </svg>
-                  <span id="mute-btn-label">Mutar</span>
-                </button>
-                <input
-                  id="volume-slider"
-                  type="range"
-                  min="0"
-                  max="1"
-                  step="0.02"
-                  value="0.85"
-                  aria-label="Volume"
-                  class="volume-slider"
-                />
-              </div>
-            </div>
-
-            <button id="fullscreen-btn" type="button" class="ctrl-btn">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polyline points="15 3 21 3 21 9"></polyline>
-                <polyline points="9 21 3 21 3 15"></polyline>
-                <line x1="21" y1="3" x2="14" y2="10"></line>
-                <line x1="3" y1="21" x2="10" y2="14"></line>
-              </svg>
-              <span id="fullscreen-btn-label">Tela Cheia</span>
-            </button>
-          </div>
-        </div>
-      </main>
-    </div>
+        <button id="fullscreen-btn" type="button" class="ctrl-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <polyline points="9 21 3 21 3 15"></polyline>
+            <line x1="21" y1="3" x2="14" y2="10"></line>
+            <line x1="3" y1="21" x2="10" y2="14"></line>
+          </svg>
+          <span id="fullscreen-btn-label">Tela Cheia</span>
+        </button>
+      </div>
+    </main>
 
     <!-- Modal Admin Escondido (sem nenhum botão visível na página) -->
     <div id="admin-modal" class="admin-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="admin-modal-title">
