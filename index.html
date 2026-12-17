@@ -297,29 +297,25 @@ section {
 }
 
 .members-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
     gap: 20px;
+    width: 100%;
 }
 
 .member {
-    background: var(--purple);
-    border: 2px solid var(--red);
-    min-height: 160px;
-    padding: 12px;
-    position: relative;
-    transition: .2s;
+    width: 100%;
+    min-width: 0;
 }
 
-.member:hover {
-    transform: translateY(-7px) rotate(-2deg);
-    border-color: var(--green);
+.member > a {
+    display: block;
+    width: 100%;
 }
 
 .member-photo {
     width: 100%;
     aspect-ratio: 1 / 1;
-    overflow: hidden;
 }
 
 .member-photo img {
