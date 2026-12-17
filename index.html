@@ -297,32 +297,38 @@ section {
 }
 
 .members-grid {
-    display: grid !important;
-    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-    gap: 20px;
-    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+    margin-top: 35px;
 }
 
 .member {
-    width: 100%;
-    min-width: 0;
-}
-
-.member > a {
-    display: block;
-    width: 100%;
+    background: var(--purple);
+    border: 2px solid var(--red);
+    min-height: 160px;
+    padding: 12px;
+    position: relative;
+    transition: .2s;
 }
 
 .member-photo {
-    width: 100%;
-    aspect-ratio: 1 / 1;
+    height: 105px;
+    background: var(--red);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    margin-bottom: 12px;
+    color: var(--green);
+    font-family: 'Archivo Black';
+    font-size: 30px;
 }
 
 .member-photo img {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    display: block;
 }
 .member h3 {
     font-size: 13px;
