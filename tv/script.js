@@ -9,9 +9,7 @@ const API_URL = 'https://lsu-tv-backend.onrender.com';
 // ============================================================================
 // REFERÊNCIAS DE ELEMENTOS DA INTERFACE
 // ============================================================================
-const channelHeaderTitle = document.getElementById('channel-header-title');
-const headerSignalStatus = document.getElementById('header-signal-status');
-const headerSignalLabel = document.getElementById('header-signal-label');
+const adminSecretHotspot = document.getElementById('admin-secret-hotspot');
 
 const tvViewport = document.getElementById('tv-viewport');
 const tvPlayer = document.getElementById('tv-player');
@@ -19,13 +17,8 @@ const noSignalScreen = document.getElementById('no-signal-screen');
 const staticCanvas = document.getElementById('static-canvas');
 const reconnectCountdownEl = document.getElementById('reconnect-countdown');
 const standbyScreen = document.getElementById('standby-screen');
-const powerOffScreen = document.getElementById('power-off-screen');
 const unmuteOverlay = document.getElementById('unmute-overlay');
-const channelOsd = document.getElementById('channel-osd');
-const osdProgramTitle = document.getElementById('osd-program-title');
 
-const powerBtn = document.getElementById('power-btn');
-const powerBtnLabel = document.getElementById('power-btn-label');
 const muteBtn = document.getElementById('mute-btn');
 const muteBtnLabel = document.getElementById('mute-btn-label');
 const volIconOn = document.getElementById('vol-icon-on');
@@ -33,9 +26,6 @@ const volIconMuted = document.getElementById('vol-icon-muted');
 const volumeSlider = document.getElementById('volume-slider');
 const fullscreenBtn = document.getElementById('fullscreen-btn');
 const fullscreenBtnLabel = document.getElementById('fullscreen-btn-label');
-
-const nowTitleEl = document.getElementById('now-title');
-const nowTimecodeEl = document.getElementById('now-timecode');
 
 // Admin oculto
 const adminModal = document.getElementById('admin-modal');
@@ -63,17 +53,14 @@ const adminVideoList = document.getElementById('admin-video-list');
 const RECONNECT_INTERVAL_MS = 3000;
 const SYNC_POLL_INTERVAL_MS = 10000;
 
-let tvIsOn = true;
 let isMuted = false;
 let currentVolume = 0.85;
 let isServerOnline = false;
 let currentVideoId = null;
-let currentVideoDuration = 0;
 
 let reconnectTimer = null;
 let countdownTimer = null;
 let staticAnimFrame = null;
-let osdTimer = null;
 let nextTrackTimer = null;
 let adminSessionToken = '';
 
@@ -99,24 +86,6 @@ function formatTimecode(totalSeconds) {
     return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
   }
   return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-}
-
-function setHeaderSignal(mode, labelText) {
-  headerSignalStatus.classList.remove('signal-live', 'signal-standby', 'signal-offline');
-  if (mode === 'live') headerSignalStatus.classList.add('signal-live');
-  else if (mode === 'standby') headerSignalStatus.classList.add('signal-standby');
-  else headerSignalStatus.classList.add('signal-offline');
-  headerSignalLabel.textContent = labelText;
-}
-
-function showOsd(title) {
-  if (!tvIsOn || !title) return;
-  osdProgramTitle.textContent = title;
-  channelOsd.classList.remove('hidden');
-  if (osdTimer) clearTimeout(osdTimer);
-  osdTimer = setTimeout(() => {
-    channelOsd.classList.add('hidden');
-  }, 3800);
 }
 
 // ============================================================================
@@ -170,28 +139,18 @@ function stopStaticNoise() {
 function setTvScreenMode(mode) {
   noSignalScreen.classList.add('hidden');
   standbyScreen.classList.add('hidden');
-  powerOffScreen.classList.add('hidden');
 
   if (mode !== 'offline') {
     stopStaticNoise();
   }
 
-  if (mode === 'power-off') {
-    powerOffScreen.classList.remove('hidden');
-    unmuteOverlay.classList.add('hidden');
-    channelOsd.classList.add('hidden');
-    setHeaderSignal('offline', 'TV DESLIGADA');
-  } else if (mode === 'offline') {
+  if (mode === 'offline') {
     noSignalScreen.classList.remove('hidden');
     unmuteOverlay.classList.add('hidden');
     startStaticNoise();
-    setHeaderSignal('offline', 'FORA DO AR');
   } else if (mode === 'standby') {
     standbyScreen.classList.remove('hidden');
     unmuteOverlay.classList.add('hidden');
-    setHeaderSignal('standby', 'EM ESPERA');
-  } else if (mode === 'playing') {
-    setHeaderSignal('live', 'NO AR');
   }
 }
 
@@ -199,7 +158,6 @@ function setTvScreenMode(mode) {
 // SINTONIZAÇÃO E SINCRONIZAÇÃO COM O SERVIDOR 24/7
 // ============================================================================
 async function safePlayVideo() {
-  if (!tvIsOn) return;
   tvPlayer.volume = currentVolume;
   tvPlayer.muted = isMuted;
 
@@ -221,36 +179,11 @@ async function safePlayVideo() {
   }
 }
 
-function renderNowPlayingBar(data) {
-  if (!data || !data.online) {
-    nowTitleEl.textContent = 'Sinal interrompido — reconectando...';
-    nowTimecodeEl.textContent = '--:-- / --:--';
-    return;
-  }
-
-  if (data.status === 'standby' || !data.nowPlaying) {
-    nowTitleEl.textContent = 'Aguardando entrada de programação';
-    nowTimecodeEl.textContent = '00:00 / 00:00';
-    return;
-  }
-
-  const nowP = data.nowPlaying;
-  nowTitleEl.textContent = nowP.title;
-  currentVideoDuration = nowP.duration;
-  updateLiveTimecodeUi(nowP.currentTime, nowP.duration);
-}
-
-function updateLiveTimecodeUi(currentSec, durationSec) {
-  const dur = Math.max(1, Number(durationSec) || 1);
-  const cur = Math.min(dur, Math.max(0, Number(currentSec) || 0));
-  nowTimecodeEl.textContent = `${formatTimecode(cur)} / ${formatTimecode(dur)}`;
-}
-
 function scheduleNextTrackFetch(remainingSec) {
   if (nextTrackTimer) clearTimeout(nextTrackTimer);
   const delayMs = Math.max(800, Math.round((remainingSec + 0.25) * 1000));
   nextTrackTimer = setTimeout(() => {
-    if (tvIsOn) syncWithServer(true);
+    syncWithServer(true);
   }, delayMs);
 }
 
@@ -267,10 +200,7 @@ function enterOfflineMode() {
   tvPlayer.removeAttribute('src');
   tvPlayer.load();
 
-  if (tvIsOn) {
-    setTvScreenMode('offline');
-  }
-  renderNowPlayingBar(null);
+  setTvScreenMode('offline');
   scheduleReconnectLoop();
 }
 
@@ -324,12 +254,6 @@ async function syncWithServer(forceSeek = false) {
     const rttCompensationSec = (performance.now() - reqStarted) / 2000;
     isServerOnline = true;
     stopReconnectLoop();
-    renderNowPlayingBar(data);
-
-    if (!tvIsOn) {
-      setTvScreenMode('power-off');
-      return;
-    }
 
     if (data.status === 'standby' || !data.nowPlaying) {
       currentVideoId = null;
@@ -352,14 +276,12 @@ async function syncWithServer(forceSeek = false) {
     if (currentVideoId !== nowP.id) {
       currentVideoId = nowP.id;
       const mediaUrl = resolveMediaUrl(nowP.url);
-      showOsd(nowP.title);
 
       tvPlayer.src = mediaUrl;
       tvPlayer.load();
 
       const onMetadata = () => {
         tvPlayer.removeEventListener('loadedmetadata', onMetadata);
-        if (!tvIsOn) return;
         try {
           tvPlayer.currentTime = expectedTime;
         } catch {}
@@ -373,7 +295,7 @@ async function syncWithServer(forceSeek = false) {
           tvPlayer.currentTime = expectedTime;
         } catch {}
       }
-      if (tvPlayer.paused && tvIsOn) {
+      if (tvPlayer.paused) {
         safePlayVideo();
       }
     }
@@ -384,59 +306,33 @@ async function syncWithServer(forceSeek = false) {
 }
 
 tvPlayer.addEventListener('pause', () => {
-  if (tvIsOn && isServerOnline && currentVideoId && !tvPlayer.ended) {
+  if (isServerOnline && currentVideoId && !tvPlayer.ended) {
     safePlayVideo();
   }
 });
 
 tvPlayer.addEventListener('ended', () => {
-  if (tvIsOn && isServerOnline) {
+  if (isServerOnline) {
     syncWithServer(true);
   }
 });
 
 tvPlayer.addEventListener('error', () => {
-  if (tvIsOn && isServerOnline) {
+  if (isServerOnline) {
     setTimeout(() => syncWithServer(true), 1200);
-  }
-});
-
-tvPlayer.addEventListener('timeupdate', () => {
-  if (tvIsOn && isServerOnline && currentVideoId && currentVideoDuration > 0) {
-    updateLiveTimecodeUi(tvPlayer.currentTime, currentVideoDuration);
   }
 });
 
 tvViewport.addEventListener('contextmenu', (e) => e.preventDefault());
 
 // ============================================================================
-// CONTROLES PERMITIDOS: LIGAR/DESLIGAR, VOLUME/MUTAR, TELA CHEIA
+// CONTROLES PERMITIDOS: VOLUME/MUTAR E TELA CHEIA
 // ============================================================================
 function updateVolumeUi() {
   volIconOn.classList.toggle('hidden', isMuted || currentVolume === 0);
   volIconMuted.classList.toggle('hidden', !(isMuted || currentVolume === 0));
   muteBtnLabel.textContent = isMuted || currentVolume === 0 ? 'Ativar Som' : 'Mutar';
 }
-
-powerBtn.addEventListener('click', () => {
-  tvIsOn = !tvIsOn;
-  if (tvIsOn) {
-    powerBtn.classList.remove('is-off');
-    powerBtn.classList.add('is-on');
-    powerBtnLabel.textContent = 'Desligar TV';
-    syncWithServer(true);
-  } else {
-    powerBtn.classList.remove('is-on');
-    powerBtn.classList.add('is-off');
-    powerBtnLabel.textContent = 'Ligar TV';
-    if (nextTrackTimer) clearTimeout(nextTrackTimer);
-    tvPlayer.pause();
-    tvPlayer.removeAttribute('src');
-    tvPlayer.load();
-    currentVideoId = null;
-    setTvScreenMode('power-off');
-  }
-});
 
 muteBtn.addEventListener('click', () => {
   isMuted = !isMuted;
@@ -448,7 +344,7 @@ muteBtn.addEventListener('click', () => {
       volumeSlider.value = '0.7';
       tvPlayer.volume = 0.7;
     }
-    if (tvIsOn && tvPlayer.paused && currentVideoId) {
+    if (tvPlayer.paused && currentVideoId) {
       safePlayVideo();
     }
   }
@@ -497,21 +393,21 @@ document.addEventListener('fullscreenchange', () => {
 });
 
 // ============================================================================
-// SISTEMA DE ADMIN ESCONDIDO (5 CLIQUES NO TÍTULO OU CTRL + SHIFT + A)
+// SISTEMA DE ADMIN ESCONDIDO (5 CLIQUES NO CANTO SUPERIOR ESQUERDO OU CTRL + SHIFT + A)
 // ============================================================================
-let headerClickCount = 0;
-let headerClickResetTimer = null;
+let hotspotClickCount = 0;
+let hotspotClickResetTimer = null;
 
-channelHeaderTitle.addEventListener('click', () => {
-  headerClickCount++;
-  if (headerClickResetTimer) clearTimeout(headerClickResetTimer);
-  headerClickResetTimer = setTimeout(() => {
-    headerClickCount = 0;
+adminSecretHotspot.addEventListener('click', () => {
+  hotspotClickCount++;
+  if (hotspotClickResetTimer) clearTimeout(hotspotClickResetTimer);
+  hotspotClickResetTimer = setTimeout(() => {
+    hotspotClickCount = 0;
   }, 1800);
 
-  if (headerClickCount >= 5) {
-    headerClickCount = 0;
-    clearTimeout(headerClickResetTimer);
+  if (hotspotClickCount >= 5) {
+    hotspotClickCount = 0;
+    clearTimeout(hotspotClickResetTimer);
     openAdminModal();
   }
 });
@@ -827,7 +723,7 @@ updateVolumeUi();
 syncWithServer(true);
 
 setInterval(() => {
-  if (tvIsOn && isServerOnline) {
+  if (isServerOnline) {
     syncWithServer(false);
   }
 }, SYNC_POLL_INTERVAL_MS);
