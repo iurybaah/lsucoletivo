@@ -474,6 +474,144 @@ footer strong {
         grid-template-columns: 1fr;
     }
 }
+
+    /* BARRA DE CONTAGEM REGRESSIVA DUPLA */
+.lsu-cd-bar {
+  position: sticky;
+  top: 0;
+  z-index: 9999;
+  background: var(--black);
+  color: var(--white);
+  border-bottom: 4px solid var(--purple);
+  padding: 10px 44px 10px 16px;
+}
+
+.lsu-cd-grid {
+  max-width: 1100px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.lsu-cd-item {
+  flex: 1 1 320px;
+  max-width: 500px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  background: var(--purple);
+  border: 2px solid var(--green);
+  box-shadow: 4px 4px 0 var(--red);
+}
+
+.lsu-cd-badge {
+  background: var(--red);
+  color: var(--white);
+  font-family: 'Archivo Black', sans-serif;
+  font-size: 9px;
+  letter-spacing: 1px;
+  padding: 4px 7px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.lsu-cd-item.is-live .lsu-cd-badge {
+  background: var(--green);
+  color: var(--purple);
+}
+
+.lsu-cd-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.lsu-cd-title {
+  font-family: 'Archivo Black', sans-serif;
+  font-size: 13px;
+  line-height: 1.1;
+  color: var(--white);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lsu-cd-artist {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  color: var(--green);
+  letter-spacing: 1px;
+  margin-top: 2px;
+}
+
+.lsu-cd-timer {
+  font-family: 'Space Mono', monospace;
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--green);
+  background: var(--black);
+  border: 2px solid var(--red);
+  padding: 4px 9px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.lsu-cd-item.is-live .lsu-cd-timer {
+  color: var(--purple);
+  background: var(--green);
+  border-color: var(--green);
+}
+
+.lsu-cd-close {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
+  color: var(--white);
+  font-family: 'Space Mono', monospace;
+  font-size: 16px;
+  cursor: pointer;
+  padding: 4px 8px;
+}
+
+.lsu-cd-close:hover {
+  color: var(--green);
+}
+
+@media (max-width: 700px) {
+  .lsu-cd-bar {
+    position: relative;
+    padding: 10px 38px 10px 10px;
+  }
+
+  .lsu-cd-grid {
+    gap: 10px;
+  }
+
+  .lsu-cd-item {
+    flex: 1 1 100%;
+    padding: 7px 10px;
+    gap: 8px;
+  }
+
+  .lsu-cd-title {
+    font-size: 11px;
+  }
+
+  .lsu-cd-timer {
+    font-size: 12px;
+    padding: 3px 7px;
+  }
+}
 </style>
 </head>
 
@@ -494,7 +632,34 @@ footer strong {
     <h1>LERDÕES <span>SUBVERSIVOS</span> UNDERGROUND</h1>
 
 </section>
+    
+<!-- CONTAGEM REGRESSIVA DUPLA: LANÇAMENTOS LSU -->
+<div id="lsu-countdown-bar" class="lsu-cd-bar" role="region" aria-label="Contagem regressiva dos lançamentos">
+  <div class="lsu-cd-grid">
+    <!-- ÁLBUM 1: LIXO BRASILEIRO -->
+    <div class="lsu-cd-item" data-release="2026-12-20T00:00:00-03:00">
+      <span class="lsu-cd-badge">EM BREVE</span>
+      <div class="lsu-cd-info">
+        <strong class="lsu-cd-title">LIXO BRASILEIRO</strong>
+        <span class="lsu-cd-artist">DISCIPULOS</span>
+      </div>
+      <span class="lsu-cd-timer" aria-live="polite">00:00:00</span>
+    </div>
 
+    <!-- ÁLBUM 2: YTALLUW DELUXE -->
+    <div class="lsu-cd-item" data-release="2026-12-21T00:00:00-03:00">
+      <span class="lsu-cd-badge">EM BREVE</span>
+      <div class="lsu-cd-info">
+        <strong class="lsu-cd-title">YTALLUW DELUXE</strong>
+        <span class="lsu-cd-artist">21/12 • 00H</span>
+      </div>
+      <span class="lsu-cd-timer" aria-live="polite">00:00:00</span>
+    </div>
+  </div>
+
+  <button id="lsu-cd-close" class="lsu-cd-close" type="button" aria-label="Fechar barra">✕</button>
+</div>
+    
 <!-- NAVEGAÇÃO -->
 <nav class="quick-nav">
     <a href="#webtv">WEB TV</a>
@@ -804,6 +969,65 @@ footer strong {
     <br>
     © LSU COLETIVO — TODOS OS DIREITOS RESERVADOS.
 </footer>
+
+    <script>
+(function () {
+  const bar = document.getElementById('lsu-countdown-bar');
+  const closeBtn = document.getElementById('lsu-cd-close');
+  const items = Array.from(document.querySelectorAll('.lsu-cd-item[data-release]'));
+
+  if (!bar || items.length === 0) return;
+
+  if (closeBtn) {
+    closeBtn.addEventListener('click', () => {
+      bar.style.display = 'none';
+    });
+  }
+
+  function pad(n) {
+    return String(n).padStart(2, '0');
+  }
+
+  function updateAll() {
+    let anyActive = false;
+
+    items.forEach((item) => {
+      const targetMs = new Date(item.dataset.release).getTime();
+      const timerEl = item.querySelector('.lsu-cd-timer');
+      const badgeEl = item.querySelector('.lsu-cd-badge');
+      if (!timerEl || !badgeEl || Number.isNaN(targetMs)) return;
+
+      const diff = targetMs - Date.now();
+      if (diff <= 0) {
+        item.classList.add('is-live');
+        badgeEl.textContent = 'NO AR';
+        timerEl.textContent = 'OUÇA JÁ';
+        return;
+      }
+
+      anyActive = true;
+      const totalSec = Math.floor(diff / 1000);
+      const days = Math.floor(totalSec / 86400);
+      const hours = Math.floor((totalSec % 86400) / 3600);
+      const minutes = Math.floor((totalSec % 3600) / 60);
+      const seconds = totalSec % 60;
+
+      timerEl.textContent =
+        days > 0
+          ? `${days}d ${pad(hours)}:${pad(minutes)}:${pad(seconds)}`
+          : `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
+    });
+
+    return !anyActive;
+  }
+
+  if (!updateAll()) {
+    const interval = setInterval(() => {
+      if (updateAll()) clearInterval(interval);
+    }, 1000);
+  }
+})();
+</script>
 
 </body>
 </html>
