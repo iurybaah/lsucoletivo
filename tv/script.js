@@ -10,6 +10,18 @@ const API_URL = 'https://lsu-tv-backend.onrender.com';
 // REFERÊNCIAS DE ELEMENTOS DA INTERFACE
 // ============================================================================
 const adminSecretHotspot = document.getElementById('admin-secret-hotspot');
+const tvLogo = document.getElementById('tv-logo');
+
+if (tvLogo instanceof HTMLImageElement) {
+  const showLogo = () => tvLogo.classList.remove('hidden');
+  const hideLogo = () => tvLogo.classList.add('hidden');
+  if (tvLogo.complete) {
+    if (tvLogo.naturalWidth > 0) showLogo();
+    else hideLogo();
+  }
+  tvLogo.addEventListener('load', showLogo);
+  tvLogo.addEventListener('error', hideLogo);
+}
 
 const tvViewport = document.getElementById('tv-viewport');
 const tvPlayer = document.getElementById('tv-player');
