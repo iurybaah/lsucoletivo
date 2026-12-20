@@ -402,7 +402,57 @@ fullscreenBtn.addEventListener('click', async () => {
 document.addEventListener('fullscreenchange', () => {
   const isFull = Boolean(document.fullscreenElement);
   fullscreenBtnLabel.textContent = isFull ? 'Sair da Tela Cheia' : 'Tela Cheia';
+  showPlayerControls();
 });
+
+// ============================================================================
+// OCULTAR CONTROLES AUTOMATICAMENTE QUANDO NÃO HÁ MOVIMENTO
+// ============================================================================
+const CONTROLS_IDLE_MS = 2500;
+const playerControlsEl = document.querySelector('.player-controls');
+let controlsIdleTimer = null;
+let isHoveringControls = false;
+
+function scheduleControlsHide(delay = CONTROLS_IDLE_MS) {
+  if (controlsIdleTimer) clearTimeout(controlsIdleTimer);
+  controlsIdleTimer = setTimeout(() => {
+    if (!isHoveringControls && adminModal.classList.contains('hidden')) {
+      tvViewport.classList.add('controls-hidden');
+    }
+  }, delay);
+}
+
+function showPlayerControls() {
+  tvViewport.classList.remove('controls-hidden');
+  scheduleControlsHide();
+}
+
+if (playerControlsEl) {
+  playerControlsEl.addEventListener('mouseenter', () => {
+    isHoveringControls = true;
+    tvViewport.classList.remove('controls-hidden');
+    if (controlsIdleTimer) clearTimeout(controlsIdleTimer);
+  });
+  playerControlsEl.addEventListener('mouseleave', () => {
+    isHoveringControls = false;
+    scheduleControlsHide();
+  });
+  playerControlsEl.addEventListener('input', showPlayerControls);
+  playerControlsEl.addEventListener('click', showPlayerControls);
+}
+
+['mousemove', 'pointermove', 'touchstart', 'click', 'keydown'].forEach((evtName) => {
+  tvViewport.addEventListener(evtName, showPlayerControls, { passive: true });
+});
+
+tvViewport.addEventListener('mouseleave', () => {
+  if (!isHoveringControls && adminModal.classList.contains('hidden')) {
+    scheduleControlsHide(350);
+  }
+});
+
+// Inicia visível e esconde suavemente após alguns segundos sem movimento
+scheduleControlsHide();
 
 // ============================================================================
 // SISTEMA DE ADMIN ESCONDIDO (5 CLIQUES NO CANTO SUPERIOR ESQUERDO OU CTRL + SHIFT + A)
