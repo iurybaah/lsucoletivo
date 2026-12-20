@@ -209,13 +209,30 @@ body {
   background: rgba(24, 5, 9, 0.78);
   border: 1px solid rgba(196, 181, 253, 0.24);
   backdrop-filter: blur(6px);
-  opacity: 0.88;
-  transition: opacity 180ms ease;
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+  transition: opacity 420ms ease, transform 420ms ease;
 }
 
-.tv-viewport:hover .player-controls,
-.player-controls:focus-within {
+.tv-viewport.controls-hidden .player-controls {
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+}
+
+.tv-viewport.controls-hidden .player-controls:focus-within {
   opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.tv-viewport.controls-hidden:fullscreen {
+  cursor: none;
+}
+
+.tv-viewport.controls-hidden:-webkit-full-screen {
+  cursor: none;
 }
 
 .volume-control {
