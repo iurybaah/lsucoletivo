@@ -563,6 +563,21 @@ footer strong {
 }
 
 .lsu-cd-item.is-live .lsu-cd-timer {
+    .lsu-cd-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.lsu-cd-link:hover {
+  background: var(--white);
+  color: var(--purple);
+  border-color: var(--white);
+  transform: translateY(-1px);
+}
   color: var(--purple);
   background: var(--green);
   border-color: var(--green);
@@ -635,18 +650,31 @@ footer strong {
 <!-- CONTAGEM REGRESSIVA DUPLA: LANÇAMENTOS LSU -->
 <div id="lsu-countdown-bar" class="lsu-cd-bar" role="region" aria-label="Contagem regressiva dos lançamentos">
   <div class="lsu-cd-grid">
-    <!-- ÁLBUM 1: LIXO BRASILEIRO -->
-    <div class="lsu-cd-item" data-release="2026-12-20T00:00:00-03:00">
-      <span class="lsu-cd-badge">EM BREVE</span>
+    <!-- ÁLBUM 1: LIXO BRASILEIRO (cole o link do álbum no Spotify em data-spotify) -->
+    <div
+      class="lsu-cd-item is-live"
+      data-release="2026-12-20T00:00:00-03:00"
+      data-spotify="https://open.spotify.com/intl-pt/album/6Ww7sIqp3EoVgDiax08NBJ"
+    >
+      <span class="lsu-cd-badge">NO AR</span>
       <div class="lsu-cd-info">
         <strong class="lsu-cd-title">LIXO BRASILEIRO</strong>
         <span class="lsu-cd-artist">DISCIPULOS</span>
       </div>
-      <span class="lsu-cd-timer" aria-live="polite">00:00:00</span>
+      <a
+        class="lsu-cd-timer lsu-cd-link"
+        href="https://open.spotify.com/intl-pt/album/6Ww7sIqp3EoVgDiax08NBJ"
+        target="_blank"
+        rel="noopener noreferrer"
+      >OUÇA JÁ ↗</a>
     </div>
 
-    <!-- ÁLBUM 2: YTALLUW DELUXE -->
-    <div class="lsu-cd-item" data-release="2026-12-21T00:00:00-03:00">
+    <!-- ÁLBUM 2: YTALLUW DELUXE (quando zerar, vira botão automático se tiver o link aqui) -->
+    <div
+      class="lsu-cd-item"
+      data-release="2026-12-21T00:00:00-03:00"
+      data-spotify=""
+    >
       <span class="lsu-cd-badge">EM BREVE</span>
       <div class="lsu-cd-info">
         <strong class="lsu-cd-title">YTALLUW DELUXE</strong>
@@ -969,7 +997,7 @@ footer strong {
     © LSU COLETIVO — TODOS OS DIREITOS RESERVADOS.
 </footer>
 
-    <script>
+ <script>
 (function () {
   const bar = document.getElementById('lsu-countdown-bar');
   const closeBtn = document.getElementById('lsu-cd-close');
@@ -987,6 +1015,30 @@ footer strong {
     return String(n).padStart(2, '0');
   }
 
+  function turnIntoButton(item, timerEl) {
+    const url = (item.dataset.spotify || '').trim();
+    const isSafeUrl = /^https:\/\//i.test(url);
+
+    if (timerEl.tagName === 'A') {
+      if (isSafeUrl && timerEl.getAttribute('href') !== url) {
+        timerEl.setAttribute('href', url);
+      }
+      return;
+    }
+
+    if (isSafeUrl) {
+      const link = document.createElement('a');
+      link.className = 'lsu-cd-timer lsu-cd-link';
+      link.href = url;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = 'OUÇA JÁ ↗';
+      timerEl.replaceWith(link);
+    } else {
+      timerEl.textContent = 'OUÇA JÁ';
+    }
+  }
+
   function updateAll() {
     let anyActive = false;
 
@@ -1000,7 +1052,7 @@ footer strong {
       if (diff <= 0) {
         item.classList.add('is-live');
         badgeEl.textContent = 'NO AR';
-        timerEl.textContent = 'OUÇA JÁ';
+        turnIntoButton(item, timerEl);
         return;
       }
 
