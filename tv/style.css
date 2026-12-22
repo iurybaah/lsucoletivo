@@ -235,6 +235,18 @@ body {
   cursor: none;
 }
 
+/* Modo leve para WebDisplays / MCEF no Minecraft (?mc=1) */
+.tv-viewport.mc-lite .crt-scanlines {
+  display: none;
+}
+
+.tv-viewport.mc-lite .player-controls,
+.tv-viewport.mc-lite .no-signal-card {
+  backdrop-filter: none;
+  background: rgba(24, 5, 9, 0.94);
+  transition: none;
+}
+
 .volume-control {
   display: flex;
   align-items: center;
