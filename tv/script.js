@@ -62,8 +62,14 @@ const adminVideoList = document.getElementById('admin-video-list');
 // ============================================================================
 // ESTADO DA TV
 // ============================================================================
+const IS_MC_MODE = new URLSearchParams(window.location.search).get('mc') === '1';
+if (IS_MC_MODE) {
+  tvViewport.classList.add('mc-lite');
+}
+
 const RECONNECT_INTERVAL_MS = 3000;
-const SYNC_POLL_INTERVAL_MS = 10000;
+const SYNC_POLL_INTERVAL_MS = IS_MC_MODE ? 20000 : 10000;
+const DRIFT_SEEK_THRESHOLD_SEC = IS_MC_MODE ? 5.0 : 1.8;
 
 let isMuted = false;
 let currentVolume = 0.85;
@@ -83,9 +89,19 @@ function getBaseApiUrl() {
   return API_URL.replace(/\/+$/, '');
 }
 
+function optimizeMediaUrlForMc(url) {
+  if (!IS_MC_MODE || !url) return url;
+  if (!/^https:\/\/res\.cloudinary\.com\/[^/]+\/video\/upload\//i.test(url)) return url;
+  if (url.includes('/w_640,')) return url;
+  return url.replace(
+    /(\/video\/upload\/)(v\d+\/)?/,
+    (_match, prefix, version = '') => `${prefix}w_640,c_limit,q_auto:eco/${version}`
+  );
+}
+
 function resolveMediaUrl(url) {
   if (!url) return '';
-  if (/^https?:\/\//i.test(url)) return url;
+  if (/^https?:\/\//i.test(url)) return optimizeMediaUrlForMc(url);
   return `${getBaseApiUrl()}${url.startsWith('/') ? '' : '/'}${url}`;
 }
 
@@ -302,7 +318,7 @@ async function syncWithServer(forceSeek = false) {
       tvPlayer.addEventListener('loadedmetadata', onMetadata);
     } else {
       const drift = Math.abs((tvPlayer.currentTime || 0) - expectedTime);
-      if (forceSeek || drift > 1.8) {
+      if (forceSeek || drift > DRIFT_SEEK_THRESHOLD_SEC) {
         try {
           tvPlayer.currentTime = expectedTime;
         } catch {}
@@ -503,8 +519,8 @@ async function openAdminModal() {
     if (resp.ok) {
       const info = await resp.json();
       const storageLabel =
-        info.storageMode === 'cloudinary'
-          ? 'Armazenamento em nuvem (Cloudinary)'
+        info.storageMode === 'catbox'
+          ? 'Armazenamento em nuvem (Catbox.moe)'
           : 'Armazenamento local do servidor';
       adminStorageInfo.textContent = `Rotação aleatória · ${storageLabel}`;
 
